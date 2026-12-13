@@ -9,11 +9,6 @@
 An open-source Starlink desktop app for Linux and browsers to monitor
 the performance and health of your Starlink.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="landing/src/assets/shots/dashboard-dark.png">
-  <img alt="The Dishylink dashboard: download, upload, latency, power draw, ping success and sky-obstruction tiles above live throughput, latency and power charts, with the 3D obstruction dome and an events and outages log alongside." src="landing/src/assets/shots/dashboard-light.png">
-</picture>
-
 It reads your dish and router directly over your local network, so it keeps
 working during an outage — which is exactly when you want to see what happened.
 No account, no cloud, no telemetry: everything it records is written to your own
@@ -24,13 +19,10 @@ only to Starlink.
 
 ## <img src="docs/platforms/download.svg" alt="" width="22" height="22" align="top"> Download
 
-| Platform                                                                                     | Format     | Architecture |                                                                                                                                                          |
-| :------------------------------------------------------------------------------------------- | :--------- | :----------- | :------------------------------------------------------------------------------------------------------------------------------------------------------: |
-| **Linux**                                                                                    | `AppImage` | `x86_64`     |                                       [<img src="docs/platforms/download.svg" alt="Download" width="16">][latest]                                        |
-| **Linux**                                                                                    | `DEB`      | `amd64`      |                                       [<img src="docs/platforms/download.svg" alt="Download" width="16">][latest]                                        |
-| <img src="landing/public/browsers/chrome.svg" alt="" width="16" align="top"> **Chrome** 144+ | Extension  | Any          | [<img src="docs/platforms/download.svg" alt="Download" width="16">](https://chromewebstore.google.com/detail/dishylink/pljgamnkfokhbchiiommnblkjffffnna) |
-| <img src="landing/public/browsers/edge.svg" alt="" width="16" align="top"> **Edge**          | Extension  | Any          | [<img src="docs/platforms/download.svg" alt="Download" width="16">](https://microsoftedge.microsoft.com/addons/detail/pknccegejhlgmeiojalenedmkbcaimdo)  |
-| <img src="landing/public/browsers/firefox.svg" alt="" width="16" align="top"> **Firefox**    | Extension  | Any          |                     [<img src="docs/platforms/download.svg" alt="Download" width="16">](https://addons.mozilla.org/addon/dishylink/)                     |
+| Platform  | Format     | Architecture |                                                                             |
+| :-------- | :--------- | :----------- | :-------------------------------------------------------------------------: |
+| **Linux** | `AppImage` | `x86_64`     | [<img src="docs/platforms/download.svg" alt="Download" width="16">][latest] |
+| **Linux** | `DEB`      | `amd64`      | [<img src="docs/platforms/download.svg" alt="Download" width="16">][latest] |
 
 [latest]: https://github.com/LucianoSkx/Dishylink-Rune/releases/latest
 
@@ -134,7 +126,6 @@ npm install
 
 npm run dev              # web harness on localhost:5173
 npm run dev:tauri       # Linux desktop app (Tauri)
-npm run dev:extension    # browser extension, loaded unpacked from .output/ (WXT)
 ```
 
 All three read the real hardware, so you have to be on the Starlink LAN for
@@ -148,48 +139,7 @@ npm run pack:linux:tauri # Linux build without Electron (Tauri: AppImage + .deb)
 npm run build:extension # Chromium extension bundle
 npm run build:extension:firefox
 npm run build:extension:edge
-docker compose up --build   # browser dashboard + recorder, this machine only
 ```
-
-### Docker (browser)
-
-Packages the web dashboard and the history recorder in one container. The
-image is built **only for the CPU of the machine you clone and build on** —
-amd64 on an x86 box, arm64 on Apple Silicon or a 64-bit Raspberry Pi. Compose
-does not cross-build. Open `http://localhost:8080`. The **host running Docker
-must be on the Starlink LAN** — the dish (`192.168.100.1`) and router
-(`192.168.1.1`) are reached through the host, not from inside Compose. Docker
-Desktop has no real `--network host`; do not set it.
-
-```bash
-docker compose up --build
-```
-
-A Raspberry Pi 4/5 needs the 64-bit OS and enough RAM for the Vite build
-(4 GB is comfortable; 2 GB often OOMs).
-
-Recordings, and a pasted starlink.com session, persist in the `historian-data`
-volume — a session survives a restart with no extra mount needed. If
-`com.dishylink.historian` is already running under launchd, stop it first —
-two recorders double the router's 200 ms client poll.
-
-Optional, in `compose.yaml`:
-
-- `HOST_LAN_IP` / `HOST_MAC` — the host's LAN address, so "This device" and
-  pause-self-protect still work through Docker Desktop's port publish.
-
-Cloud session writes stay localhost-only. Opening the dashboard via the host's
-LAN IP from a phone still shows live data and history.
-
-Useful while working on it:
-
-```bash
-npm run historian       # standalone energy collector, serving /api/energy
-npm run test:watch      # vitest in watch mode
-npm run lint:fix        # eslint with --fix
-```
-
-A fresh desktop build opens with no history by design: it fills up as it runs.
 
 ### Desktop app (Mac, Windows)
 

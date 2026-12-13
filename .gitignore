@@ -3,7 +3,6 @@ dist
 dist-electron
 release
 .output
-.wxt
 .DS_Store
 
 collector/data
@@ -39,16 +38,9 @@ build/icon.png
 # so the chime the tray plays cannot drift from the one the dashboard synthesises.
 build/sounds/
 
-# Landing site (landing/) — Astro build output, local wrangler state, and any
 # env files. Nothing here belongs in the repo, and the env entries keep a stray
 # API key from ever being committed alongside a public site.
-landing/node_modules/
-landing/dist/
-landing/.env
-landing/.dev.vars
 # Review and press refresh scripts stay local; their output in src/data is committed.
-landing/scripts/
 .wrangler/
 # Unanchored: astro writes this cache into whichever directory it is run from,
 # not only the project root.
-.astro/

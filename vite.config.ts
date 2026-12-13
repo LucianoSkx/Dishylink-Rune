@@ -12,7 +12,7 @@ import { dishProxy } from "./dev/dishProxy";
 
 // Config files run in plain Node, outside every build target's tsconfig
 // `include`, so this is the one place package.json can be read without wiring
-// resolveJsonModule into src/electron/extension for one string.
+// resolveJsonModule into src for one string.
 const appVersion: string = JSON.parse(
   readFileSync(new URL("./package.json", import.meta.url), "utf-8"),
 ).version;
@@ -47,12 +47,11 @@ export default defineConfig(() => ({
             "cloud/**/*.test.ts",
             "collector/**/*.test.mts",
             "dev/**/*.test.mts",
-            "docker/**/*.test.ts",
-            "extension/**/*.test.ts",
+            "server/**/*.test.ts",
           ],
           // Extension store tests that need real IndexedDB run in the browser
           // project below, not this Node one.
-          exclude: [...configDefaults.exclude, "extension/**/*.browser.test.ts"],
+          exclude: [...configDefaults.exclude],
           // Own group: this project's maxWorkers differs from the browser
           // project's, and Vitest requires distinct groupOrder whenever that's
           // the case.
@@ -66,7 +65,7 @@ export default defineConfig(() => ({
         extends: true,
         test: {
           name: "browser",
-          include: ["src/**/*.test.tsx", "extension/**/*.browser.test.ts"],
+          include: ["src/**/*.test.tsx"],
           setupFiles: ["./src/test-setup.ts"],
           // Each worker holds its own real Chromium context; too many
           // rendering canvas/WebGL at once starve each other and fail at

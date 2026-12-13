@@ -18,7 +18,7 @@ if (!existsSync(esbuild)) {
 execFileSync(
   esbuild,
   [
-    "docker/browserHost.mts",
+    "server/browserHost.mts",
     "--bundle",
     "--platform=node",
     "--target=node22",

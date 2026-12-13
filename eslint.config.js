@@ -27,11 +27,9 @@ export default tseslint.config(
       "src-tauri/resources",
       "release-tauri",
       ".output",
-      ".wxt",
       "node_modules",
       // Astro's generated types, written wherever astro is run from.
       "**/.astro",
-      "landing/dist",
       // The historian's recordings, not source.
       "collector/data",
       "public",
@@ -103,7 +101,7 @@ export default tseslint.config(
     files: [
       "collector/**/*.{ts,mts}",
       "dev/**/*.{ts,mts}",
-      "docker/**/*.{ts,mts}",
+      "server/**/*.{ts,mts}",
       "scripts/**/*.mjs",
     ],
     rules: { "no-console": "off" },

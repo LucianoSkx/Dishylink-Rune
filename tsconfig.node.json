@@ -17,5 +17,5 @@
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["vite.config.ts", "cloud", "docker", "dev"]
+  "include": ["vite.config.ts", "cloud", "server", "dev"]
 }
