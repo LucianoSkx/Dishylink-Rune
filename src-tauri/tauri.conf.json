@@ -1,0 +1,44 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Dishylink",
+  "version": "1.3.1",
+  "identifier": "com.dishylink.app",
+  "build": {
+    "frontendDist": "../dist",
+    "devUrl": "http://localhost:5173",
+    "beforeBuildCommand": "npm run build && node scripts/prepare-tauri.mjs",
+    "beforeDevCommand": "node scripts/prepare-tauri.mjs"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [],
+    "security": { "csp": null }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["appimage", "deb"],
+    "category": "Utility",
+    "shortDescription": "Starlink performance and health monitor",
+    "longDescription": "Open-source desktop app to monitor the performance and health of a Starlink dish and router. Linux shell: Tauri (Rust/WebKitGTK) serving the same web UI, with the historian backend running as a local Node process.",
+    "publisher": "daveyhert",
+    "resources": [
+      "resources/backend/browserHost.mjs",
+      "resources/backend/dish.protoset",
+      "icons/icon.png",
+      "resources/dist"
+    ],
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "linux": {
+      "deb": {
+        "depends": ["libwebkit2gtk-4.1-0", "libgtk-3-0", "nodejs"],
+        "section": "net"
+      }
+    }
+  }
+}

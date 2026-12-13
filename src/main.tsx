@@ -6,7 +6,8 @@ import "./index.css";
 import App from "./App.tsx";
 import { RecoveringErrorBoundary } from "./components/shared/RecoveringErrorBoundary.tsx";
 import { setCloudHost } from "./lib/cloudHost.ts";
-import { bindNotifications } from "./lib/notifications.ts";
+import { bindNotifications, setNotificationHost } from "./lib/notifications.ts";
+import type { NotificationState } from "@core/alertNotification";
 import { setRecorderInProcess } from "./lib/apiHost.ts";
 import { setRouterAddressHost } from "./lib/routerAddressHost.ts";
 import { setDishAddressHost } from "./lib/dishAddressHost.ts";
@@ -62,6 +63,52 @@ if (desktop) {
       },
     });
   }
+}
+
+// The Tauri (Linux) shell injects window.__TAURI__ before any page script.
+// It replaces only what a web page cannot do — native notifications and the
+// automatic Starlink sign-in window; every other host binding stays the
+// browser one, because the local backend serves those routes itself.
+interface TauriBridge {
+  core: {
+    invoke<T>(command: string, args?: Record<string, unknown>): Promise<T>;
+  };
+  event: {
+    listen<T>(event: string, handler: (event: { payload: T }) => void): Promise<() => void>;
+  };
+}
+const tauriBridge = (window as unknown as { __TAURI__?: TauriBridge }).__TAURI__;
+if (tauriBridge) {
+  setNotificationHost({
+    notify: (title, body) =>
+      tauriBridge.core.invoke<{ delivered: boolean; reason?: string }>("notify_alert", {
+        title,
+        body,
+      }),
+    notificationState: () => tauriBridge.core.invoke<NotificationState>("notification_state"),
+    setNotificationsWanted: (wanted) =>
+      tauriBridge.core.invoke<NotificationState>("set_notifications_wanted", { wanted }),
+    onNotificationState: (listener) => {
+      let disposed = false;
+      let unlisten: (() => void) | undefined;
+      void tauriBridge.event
+        .listen<NotificationState>("dishylink:notification-state", (event) =>
+          listener(event.payload),
+        )
+        .then((fn) => {
+          if (disposed) fn();
+          else unlisten = fn;
+        })
+        .catch(() => {});
+      return () => {
+        disposed = true;
+        unlisten?.();
+      };
+    },
+  });
+  setCloudHost({
+    signIn: () => tauriBridge.core.invoke<{ ok: boolean; message?: string }>("starlink_signin"),
+  });
 }
 
 // Whichever server proxies /router/* holds the address, so the setting writes to

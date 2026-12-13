@@ -13,6 +13,8 @@
     "dev": "vite",
     "dev:electron": "ELECTRON=1 vite",
     "dev:electron:win": "cross-env ELECTRON=1 vite",
+    "dev:tauri": "tauri dev",
+    "pack:linux:tauri": "tauri build --bundles appimage,deb",
     "build": "tsc -b && vite build",
     "build:electron": "ELECTRON=1 vite build",
     "pack:mac": "rm -rf dist dist-electron release && tsc -b && ELECTRON=1 vite build && node scripts/make-icon.mjs && electron-builder --mac --publish never",
@@ -64,6 +66,7 @@
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@tailwindcss/vite": "^4.3.2",
+    "@tauri-apps/cli": "^2.13.1",
     "@types/node": "^26.1.1",
     "@types/react": "^19.1.8",
     "@types/react-dom": "^19.1.6",

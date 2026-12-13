@@ -1,0 +1,1 @@
+{"default":{"identifier":"default","description":"Core APIs and Dishylink bridge commands for the main window. The window loads from the loopback backend, so the capability also covers that remote origin.","remote":{"urls":["http://127.0.0.1:*","http://localhost:*"]},"local":true,"windows":["main"],"permissions":["core:default","allow-bridge-commands"]}}

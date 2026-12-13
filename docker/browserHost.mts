@@ -127,6 +127,100 @@ async function proxyTo(
   response.end(responseBody);
 }
 
+// CelesTrak allows one download of the supplemental Starlink set per IP
+// every 2 hours and answers 403 beyond that, so the proxy caches the set on
+// disk and refreshes at most once per window. When the supplemental file is
+// the refused one, the main-catalog starlink group (a different file, its own
+// budget) carries the same constellation in the same TLE format.
+const CELESTRAK_CACHE_MS = 2 * 3_600_000;
+/** Failed-refresh spacing: CelesTrak's limit runs from the last successful
+ *  download, which a refused attempt does not reset, so retrying well inside
+ *  the window is cheap and lands the refresh soon after it opens. */
+const CELESTRAK_RETRY_MS = 15 * 60_000;
+const CELESTRAK_TLE_CACHE_FILE = "celestrak-starlink.tle";
+const CELESTRAK_GROUP_PATH = "/NORAD/elements/gp.php?GROUP=starlink&FORMAT=tle";
+let celestrakLastAttemptMs = 0;
+
+function readCelestrakCache(): { text: string; savedAtMs: number } | null {
+  try {
+    const file = join(DATA_DIR, CELESTRAK_TLE_CACHE_FILE);
+    const text = readFileSync(file, "utf8");
+    return text.includes("\n1 ") ? { text, savedAtMs: statSync(file).mtimeMs } : null;
+  } catch {
+    return null;
+  }
+}
+
+function sendTleText(response: ServerResponse, text: string): void {
+  response.statusCode = 200;
+  response.setHeader("content-type", "text/plain; charset=utf-8");
+  response.end(text);
+}
+
+async function fetchCelestrakTle(path: string): Promise<{ status: number; text: string }> {
+  const upstream = await fetch(CELESTRAK_ORIGIN + path, {
+    signal: AbortSignal.timeout(30_000),
+  });
+  return { status: upstream.status, text: await upstream.text() };
+}
+
+function writeCelestrakCache(text: string): void {
+  try {
+    writeFileSync(join(DATA_DIR, CELESTRAK_TLE_CACHE_FILE), text);
+  } catch {
+    // Cache is best-effort; serving the fetched text still works uncached.
+  }
+}
+
+async function serveCelestrakTle(
+  request: IncomingMessage,
+  response: ServerResponse,
+  path: string,
+): Promise<void> {
+  const isStarlinkTle =
+    path.startsWith("/NORAD/elements/supplemental/sup-gp.php") && path.includes("FILE=starlink");
+  if (!isStarlinkTle) {
+    await proxyTo(CELESTRAK_ORIGIN + path, request, response, await readBody(request), 30_000);
+    return;
+  }
+  const cache = readCelestrakCache();
+  if (cache && Date.now() - cache.savedAtMs < CELESTRAK_CACHE_MS) {
+    sendTleText(response, cache.text);
+    return;
+  }
+  if (Date.now() - celestrakLastAttemptMs < CELESTRAK_RETRY_MS) {
+    if (cache) sendTleText(response, cache.text);
+    else sendText(response, 403, "CelesTrak rate limit: still inside the previous window.");
+    return;
+  }
+  celestrakLastAttemptMs = Date.now();
+  let primary: { status: number; text: string } | null = null;
+  try {
+    primary = await fetchCelestrakTle(path);
+  } catch {
+    // primary stays null; the group fallback below is the next move.
+  }
+  if (primary?.status === 200 && primary.text.includes("\n1 ")) {
+    writeCelestrakCache(primary.text);
+    sendTleText(response, primary.text);
+    return;
+  }
+  try {
+    const fallback = await fetchCelestrakTle(CELESTRAK_GROUP_PATH);
+    if (fallback.status === 200 && fallback.text.includes("\n1 ")) {
+      writeCelestrakCache(fallback.text);
+      sendTleText(response, fallback.text);
+      return;
+    }
+    if (cache) sendTleText(response, cache.text);
+    else sendText(response, fallback.status, fallback.text);
+  } catch {
+    if (cache) sendTleText(response, cache.text);
+    else if (primary) sendText(response, primary.status, primary.text);
+    else throw new Error("celestrak unreachable");
+  }
+}
+
 /** A header block's size on the wire: `name: value\r\n` per entry. */
 function headerBytes(headers: Headers): number {
   let total = 0;
@@ -480,13 +574,7 @@ export async function handleBrowserRequest(
         return;
       }
       case "celestrak":
-        await proxyTo(
-          CELESTRAK_ORIGIN + route.path,
-          request,
-          response,
-          await readBody(request),
-          30_000,
-        );
+        await serveCelestrakTle(request, response, route.path);
         return;
       case "speedtest":
         await proxyTo(

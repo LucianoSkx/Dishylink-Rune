@@ -168,6 +168,7 @@ dish/router and records its own history. Packaging:
 ```bash
 npm run pack:mac        # Mac build, ad-hoc signed (no Developer ID)
 npm run pack:win        # Windows build
+npm run pack:linux:tauri # Linux build without Electron (Tauri: AppImage + .deb)
 npm run build:extension # Chromium extension bundle
 npm run build:extension:firefox
 npm run build:extension:edge

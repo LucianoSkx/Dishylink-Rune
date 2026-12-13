@@ -15,6 +15,11 @@ collector/data
 .starlink-cookie
 .router-address
 
+# Tauri (Linux) build output: generated backend bundle, UI copy and cargo target.
+src-tauri/target/
+src-tauri/resources/
+release-tauri/
+
 # Machine-specific agent state.
 .claude/
 CLAUDE.local.md

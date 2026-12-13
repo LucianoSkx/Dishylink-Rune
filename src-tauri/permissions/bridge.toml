@@ -1,0 +1,9 @@
+[[permission]]
+identifier = "allow-bridge-commands"
+description = "Allow the Dishylink bridge commands: automatic Starlink sign-in and native notifications."
+commands.allow = [
+  "starlink_signin",
+  "notify_alert",
+  "notification_state",
+  "set_notifications_wanted",
+]

@@ -23,6 +23,10 @@ export default tseslint.config(
       "dist",
       "dist-electron",
       "release",
+      // Tauri (Linux) build output: cargo target and the generated backend bundle.
+      "src-tauri/target",
+      "src-tauri/resources",
+      "release-tauri",
       ".output",
       ".wxt",
       "node_modules",
