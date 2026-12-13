@@ -23,7 +23,9 @@ package() {
   cd "$srcdir/$pkgname"
   _lib="$pkgdir/usr/lib/$pkgname"
 
-  install -Dm755 src-tauri/target/release/dishylink "$_lib/$pkgname"
+  # Binary keeps the upstream name: KWin derives the window class from it,
+  # and dishylink.desktop below matches on exactly that.
+  install -Dm755 src-tauri/target/release/dishylink "$_lib/dishylink"
   install -Dm644 src-tauri/resources/backend/browserHost.mjs \
     "$_lib/resources/backend/browserHost.mjs"
   install -Dm644 src-tauri/resources/backend/dish.protoset \
@@ -37,16 +39,16 @@ package() {
     "$pkgdir/usr/share/icons/hicolor/512x512/apps/com.dishylink.app.png"
 
   install -dm755 "$pkgdir/usr/bin"
-  ln -s "../lib/$pkgname/$pkgname" "$pkgdir/usr/bin/$pkgname"
+  ln -s "../lib/$pkgname/dishylink" "$pkgdir/usr/bin/$pkgname"
 
-  install -Dm644 /dev/stdin "$pkgdir/usr/share/applications/com.dishylink.app.desktop" <<EOF
+  install -Dm755 /dev/stdin "$pkgdir/usr/share/applications/dishylink.desktop" <<EOF
 [Desktop Entry]
 Type=Application
 Name=Dishylink
 Comment=Starlink performance and health monitor
-Exec=$pkgname
+Exec=/usr/lib/$pkgname/dishylink
 Icon=$pkgname
-StartupWMClass=com.dishylink.app
+StartupWMClass=dishylink
 Categories=Utility;Network;
 Terminal=false
 EOF

@@ -87,9 +87,9 @@ fn install_theme_icon(app: &AppHandle) {
         }
     }
     // KWin takes a window's decoration icon from the .desktop entry matching
-    // its app_id, and an AppImage's bundled entry is not in KSycoca. Plant
-    // an entry for the shell's identifier; Exec is rewritten each
-    // launch because the AppImage mount path changes between runs.
+    // the window class (the binary basename), and an AppImage's bundled entry
+    // is not in KSycoca. Plant one entry; Exec is rewritten each launch
+    // because the AppImage mount path changes between runs.
     let apps_dir = home.join(".local/share/applications");
     if std::fs::create_dir_all(&apps_dir).is_ok() {
         let exe = std::env::current_exe().unwrap_or_default();
