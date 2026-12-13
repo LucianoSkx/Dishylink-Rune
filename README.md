@@ -1,11 +1,10 @@
 # <img src="docs/logo.svg" alt="" width="34" height="34" align="top"> Dishylink-Rune
 
 [![Downloads](https://img.shields.io/github/downloads/LucianoSkx/Dishylink-Rune/total.svg)](https://github.com/LucianoSkx/Dishylink-Rune/releases)
-[![Browsers](https://img.shields.io/badge/Chrome%20%7C%20Edge%20%7C%20Firefox-extension-FF6F00.svg)](#browser-extension-chrome-edge-firefox)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
-An open-source Starlink desktop app for Linux and browsers to monitor
-the performance and health of your Starlink.
+An open-source Starlink Linux desktop app to monitor the performance
+and health of your Starlink.
 
 `Dishylink-Rune` is a Linux-only fork of [DaveyHert/dishylink](https://github.com/DaveyHert/dishylink),
 built with Tauri instead of Electron.
