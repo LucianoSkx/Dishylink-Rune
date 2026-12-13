@@ -25,12 +25,10 @@ only to Starlink.
 | Platform  | Format     | Architecture |                                                                             |
 | :-------- | :--------- | :----------- | :-------------------------------------------------------------------------: |
 | **Linux** | `AppImage` | `x86_64`     | [<img src="docs/platforms/download.svg" alt="Download" width="16">][latest] |
-| **Linux** | `DEB`      | `amd64`      | [<img src="docs/platforms/download.svg" alt="Download" width="16">][latest] |
 
 [latest]: https://github.com/LucianoSkx/Dishylink-Rune/releases/latest
 
-On Linux, take the AppImage for a portable build, the DEB on Debian/Ubuntu, or the
-RPM on Fedora/RHEL; on ARM machines use the `aarch64`/`arm64` builds.
+On Linux, take the AppImage (x86_64 or aarch64, depending on your machine).
 
 ## Features
 
@@ -140,7 +138,7 @@ They don't talk to each other or share a runtime: each independently polls the
 dish/router and records its own history. Packaging:
 
 ```bash
-npm run pack:linux:tauri # Linux build without Electron (Tauri: AppImage, DEB and RPM)
+npm run pack:linux:tauri # Linux build without Electron (Tauri: AppImage)
 npm run build:extension # Chromium extension bundle
 npm run build:extension:firefox
 npm run build:extension:edge

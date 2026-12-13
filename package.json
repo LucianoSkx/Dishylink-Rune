@@ -10,7 +10,7 @@
   "scripts": {
     "dev": "vite",
     "dev:tauri": "tauri dev",
-    "pack:linux:tauri": "tauri build --bundles appimage,deb",
+    "pack:linux:tauri": "tauri build --bundles appimage",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "test": "vitest run",
