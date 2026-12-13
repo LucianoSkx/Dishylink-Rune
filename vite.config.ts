@@ -6,7 +6,6 @@ import { configDefaults, defineConfig } from "vitest/config";
 import { playwright } from "@vitest/browser-playwright";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
-import electron from "vite-plugin-electron/simple";
 import { starlinkCloudProxy } from "./dev/starlinkCloudProxy";
 import { routerProxy } from "./dev/routerProxy";
 import { dishProxy } from "./dev/dishProxy";
@@ -18,32 +17,12 @@ const appVersion: string = JSON.parse(
   readFileSync(new URL("./package.json", import.meta.url), "utf-8"),
 ).version;
 
-// The Electron host is opt-in per command (ELECTRON=1) so plain `vite` stays a
-// browser dev server — running the extension/browser build never launches a window.
-const withElectron = process.env.ELECTRON === "1";
 // The dish's grpc-web endpoint (port 9201) only allows CORS from its own
 // origin, so the dev server proxies it same-origin under /dishy.
-export default defineConfig(({ command }) => ({
-  // A packaged Electron app loads the renderer from disk via loadFile, so its
-  // assets must be referenced relatively. The browser build and every dev server
-  // keep an absolute base.
-  base: withElectron && command === "build" ? "./" : "/",
+export default defineConfig(() => ({
+  base: "/",
   define: { __APP_VERSION__: JSON.stringify(appVersion) },
-  plugins: [
-    react(),
-    tailwindcss(),
-    starlinkCloudProxy(),
-    routerProxy(),
-    dishProxy(),
-    ...(withElectron
-      ? [
-          electron({
-            main: { entry: "electron/main.ts" },
-            preload: { input: "electron/preload.ts" },
-          }),
-        ]
-      : []),
-  ],
+  plugins: [react(), tailwindcss(), starlinkCloudProxy(), routerProxy(), dishProxy()],
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),
@@ -69,7 +48,6 @@ export default defineConfig(({ command }) => ({
             "collector/**/*.test.mts",
             "dev/**/*.test.mts",
             "docker/**/*.test.ts",
-            "electron/**/*.test.ts",
             "extension/**/*.test.ts",
           ],
           // Extension store tests that need real IndexedDB run in the browser

@@ -1,7 +1,7 @@
 # Builds and publishes a draft GitHub Release when a v* tag is pushed. Draft,
-# not published: electron-updater ignores drafts, so installed apps see nothing
-# until someone clicks "Publish release" on GitHub — that click is the actual
-# rollout, on demand, separate from when this workflow runs.
+# not published: installed apps see nothing until someone clicks "Publish release"
+# on GitHub — that click is the actual rollout, on demand, separate from when
+# this workflow runs.
 name: Release
 
 on:
@@ -35,7 +35,7 @@ jobs:
             echo "::error::pushed tag $GITHUB_REF_NAME does not match package.json version $tag"
             exit 1
           fi
-          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "tag=${{ steps.resolve.outputs.tag }}" >> "$GITHUB_OUTPUT"
       - name: Create the draft release unless it already exists
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -44,36 +44,30 @@ jobs:
           gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 \
             || gh release create "$tag" --repo "$GITHUB_REPOSITORY" --draft --title "$tag" --notes ""
 
-  release-mac:
+  release-linux:
     needs: prepare
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Install Tauri Linux dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential curl file libssl-dev libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev
       - run: npm ci
-      # Both mac archs in one invocation: electron-builder writes a single
-      # latest-mac.yml covering arm64 and x64. Two separate jobs would each
-      # overwrite the other's yml on the release and strand one arch.
-      - run: npm run release:mac
+      - run: npx tauri build --bundles appimage,deb
+      - name: Attach the Linux bundles to the draft release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-  release-win:
-    needs: prepare
-    runs-on: windows-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - run: npm run release:win
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release upload "${{ needs.prepare.outputs.tag }}" \
+            src-tauri/target/release/bundle/appimage/*.AppImage \
+            src-tauri/target/release/bundle/deb/*.deb \
+            --clobber --repo "$GITHUB_REPOSITORY"
 
   release-extension:
     needs: prepare
