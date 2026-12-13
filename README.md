@@ -9,6 +9,10 @@ and health of your Starlink.
 `Dishylink-Rune` is a Linux-only fork of [DaveyHert/dishylink](https://github.com/DaveyHert/dishylink),
 built with Tauri instead of Electron.
 
+<p align="center">
+  <img src="docs/dashboard.png" alt="The Dishylink dashboard on Linux: download, upload, latency, power draw, ping success and sky-obstruction tiles above live throughput, latency and power charts, with the 3D obstruction dome and an events and outages log alongside." width="900">
+</p>
+
 It reads your dish and router directly over your local network, so it keeps
 working during an outage — which is exactly when you want to see what happened.
 No account, no cloud, no telemetry: everything it records is written to your own
