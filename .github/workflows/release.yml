@@ -35,7 +35,7 @@ jobs:
             echo "::error::pushed tag $GITHUB_REF_NAME does not match package.json version $tag"
             exit 1
           fi
-          echo "tag=${{ steps.resolve.outputs.tag }}" >> "$GITHUB_OUTPUT"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
       - name: Create the draft release unless it already exists
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
