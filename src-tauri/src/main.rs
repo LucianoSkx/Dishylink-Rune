@@ -479,6 +479,10 @@ fn create_app() -> tauri::Result<tauri::App> {
 
             let child = match Command::new("node")
                 .arg(&bundle)
+                // The AppImage exports bundled GTK libraries on LD_LIBRARY_PATH;
+                // the system Node must not inherit them (version skew breaks it).
+                .env_remove("LD_LIBRARY_PATH")
+                .env_remove("LD_PRELOAD")
                 .env("BROWSER_HOST_PORT", port.to_string())
                 .env("BROWSER_DIST", &dist)
                 .env("HISTORIAN_DATA_DIR", data_dir.join("data"))
