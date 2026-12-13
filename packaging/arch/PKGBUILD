@@ -23,7 +23,7 @@ package() {
   cd "$srcdir/$pkgname"
   _lib="$pkgdir/usr/lib/$pkgname"
 
-  install -Dm755 target/release/dishylink "$_lib/$pkgname"
+  install -Dm755 src-tauri/target/release/dishylink "$_lib/$pkgname"
   install -Dm644 src-tauri/resources/backend/browserHost.mjs \
     "$_lib/resources/backend/browserHost.mjs"
   install -Dm644 src-tauri/resources/backend/dish.protoset \
