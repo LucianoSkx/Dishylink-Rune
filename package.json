@@ -8,7 +8,6 @@
   "license": "MIT",
   "description": "An open-source desktop app to monitor the performance and health of your Starlink.",
   "scripts": {
-    "postinstall": "wxt prepare",
     "dev": "vite",
     "dev:tauri": "tauri dev",
     "pack:linux:tauri": "tauri build --bundles appimage,deb",
