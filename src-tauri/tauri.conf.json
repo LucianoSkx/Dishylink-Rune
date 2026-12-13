@@ -16,11 +16,11 @@
   },
   "bundle": {
     "active": true,
-    "targets": ["appimage", "deb"],
+    "targets": ["appimage", "deb", "rpm"],
     "category": "Utility",
     "shortDescription": "Starlink performance and health monitor",
     "longDescription": "Open-source desktop app to monitor the performance and health of a Starlink dish and router. Linux shell: Tauri (Rust/WebKitGTK) serving the same web UI, with the historian backend running as a local Node process.",
-    "publisher": "daveyhert",
+    "publisher": "LucianoSkx",
     "resources": [
       "resources/backend/browserHost.mjs",
       "resources/backend/dish.protoset",
@@ -38,6 +38,9 @@
       "deb": {
         "depends": ["libwebkit2gtk-4.1-0", "libgtk-3-0", "nodejs"],
         "section": "net"
+      },
+      "rpm": {
+        "depends": ["webkit2gtk4.1", "gtk3", "libappindicator-gtk3", "nodejs"]
       }
     }
   }
