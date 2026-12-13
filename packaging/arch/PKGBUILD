@@ -1,0 +1,55 @@
+# Maintainer: LucianoSkx <119303862+LucianoSkx@users.noreply.github.com>
+pkgname=dishylink-rune
+pkgver=1.3.1
+pkgrel=1
+pkgdesc="Starlink performance and health monitor (Linux Tauri shell, no Electron)"
+arch=('x86_64')
+url="https://github.com/LucianoSkx/Dishylink-Rune"
+license=('MIT')
+depends=('gtk3' 'libappindicator' 'nodejs' 'webkit2gtk-4.1')
+makedepends=('rust' 'npm' 'pkgconf' 'openssl' 'git')
+source=("git+https://github.com/LucianoSkx/Dishylink-Rune.git#tag=v$pkgver")
+sha256sums=('SKIP')
+
+build() {
+  cd "$srcdir/$pkgname"
+  npm ci
+  # beforeBuildCommand (tauri.conf.json) builds the web UI and bundles the
+  # Node backend into src-tauri/resources/.
+  npx tauri build --no-bundle
+}
+
+package() {
+  cd "$srcdir/$pkgname"
+  _lib="$pkgdir/usr/lib/$pkgname"
+
+  install -Dm755 target/release/dishylink "$_lib/$pkgname"
+  install -Dm644 src-tauri/resources/backend/browserHost.mjs \
+    "$_lib/resources/backend/browserHost.mjs"
+  install -Dm644 src-tauri/resources/backend/dish.protoset \
+    "$_lib/resources/backend/dish.protoset"
+  install -Dm644 src-tauri/icons/icon.png "$_lib/resources/icons/icon.png"
+  cp -r src-tauri/resources/dist "$_lib/resources/dist"
+
+  install -Dm644 src-tauri/icons/icon.png \
+    "$pkgdir/usr/share/icons/hicolor/512x512/apps/$pkgname.png"
+  install -Dm644 src-tauri/icons/icon.png \
+    "$pkgdir/usr/share/icons/hicolor/512x512/apps/com.dishylink.app.png"
+
+  install -dm755 "$pkgdir/usr/bin"
+  ln -s "../lib/$pkgname/$pkgname" "$pkgdir/usr/bin/$pkgname"
+
+  install -Dm644 /dev/stdin "$pkgdir/usr/share/applications/com.dishylink.app.desktop" <<EOF
+[Desktop Entry]
+Type=Application
+Name=Dishylink
+Comment=Starlink performance and health monitor
+Exec=$pkgname
+Icon=$pkgname
+StartupWMClass=com.dishylink.app
+Categories=Utility;Network;
+Terminal=false
+EOF
+
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

@@ -60,6 +60,10 @@ fn install_theme_icon(app: &AppHandle) {
     let resource_dir = app.path().resource_dir().unwrap_or_default();
     let cwd = std::env::current_dir().unwrap_or_default();
     let mut candidates = vec![resource_dir.join("icons/icon.png")];
+    let exe = std::env::current_exe().unwrap_or_default();
+    if let Some(exe_dir) = exe.parent() {
+        candidates.push(exe_dir.join("resources/icons/icon.png"));
+    }
     let mut dir = cwd.as_path();
     loop {
         candidates.push(dir.join("src-tauri/icons/icon.png"));
@@ -435,6 +439,11 @@ fn resolve_backend(app: &AppHandle) -> (PathBuf, PathBuf) {
         resource_dir.join("resources/dist"),
         cwd.join("dist"),
     ];
+    // Installed layout (Arch package): binary and resources side by side
+    // under /usr/lib/<pkg>/; current_exe is canonical after the /usr/bin symlink.
+    let exe_dir = exe.parent().map(|p| p.to_path_buf()).unwrap_or_default();
+    bundle_candidates.push(exe_dir.join("resources/backend/browserHost.mjs"));
+    dist_candidates.push(exe_dir.join("resources/dist"));
     // Dev fallback (cargo run from the repo root): resources live in the tree.
     for base in [cwd.clone(), exe] {
         let mut dir = base.as_path();
