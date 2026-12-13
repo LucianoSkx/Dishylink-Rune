@@ -8,7 +8,7 @@ url="https://github.com/LucianoSkx/Dishylink-Rune"
 license=('MIT')
 depends=('gtk3' 'libappindicator' 'nodejs' 'webkit2gtk-4.1')
 makedepends=('rust' 'npm' 'pkgconf' 'openssl' 'git')
-source=("git+https://github.com/LucianoSkx/Dishylink-Rune.git#tag=v$pkgver")
+source=("$pkgname::git+https://github.com/LucianoSkx/Dishylink-Rune.git#tag=v$pkgver")
 sha256sums=('SKIP')
 
 build() {
