@@ -106,8 +106,13 @@ fn install_theme_icon(app: &AppHandle) {
 
 fn show_window(app: &AppHandle) {
     if let Some(window) = app.get_webview_window("main") {
+        let _ = window.unminimize();
         let _ = window.show();
         let _ = window.set_focus();
+        // A forwarded second-instance launch carries no Wayland activation
+        // token, so set_focus alone may not raise the window over the
+        // current one; the attention request at least pulses the taskbar.
+        let _ = window.request_user_attention(Some(tauri::UserAttentionType::Informational));
     }
 }
 
