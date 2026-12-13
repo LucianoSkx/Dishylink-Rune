@@ -1,4 +1,4 @@
-# <img src="docs/logo.svg" alt="" width="34" height="34" align="top"> Dishylink
+# <img src="docs/logo.svg" alt="" width="34" height="34" align="top"> Dishylink-Rune
 
 [![Downloads](https://img.shields.io/github/downloads/LucianoSkx/Dishylink-Rune/total.svg)](https://github.com/LucianoSkx/Dishylink-Rune/releases)
 [![Browsers](https://img.shields.io/badge/Chrome%20%7C%20Edge%20%7C%20Firefox-extension-FF6F00.svg)](#browser-extension-chrome-edge-firefox)
@@ -8,6 +8,9 @@
 
 An open-source Starlink desktop app for Linux and browsers to monitor
 the performance and health of your Starlink.
+
+`Dishylink-Rune` is a Linux-only fork of [DaveyHert/dishylink](https://github.com/DaveyHert/dishylink),
+built with Tauri instead of Electron.
 
 It reads your dish and router directly over your local network, so it keeps
 working during an outage — which is exactly when you want to see what happened.
@@ -26,7 +29,8 @@ only to Starlink.
 
 [latest]: https://github.com/LucianoSkx/Dishylink-Rune/releases/latest
 
-On Linux, take the AppImage unless you are on a Debian/Ubuntu system, where the DEB fits.
+On Linux, take the AppImage for a portable build, the DEB on Debian/Ubuntu, or the
+RPM on Fedora/RHEL; on ARM machines use the `aarch64`/`arm64` builds.
 
 ## Features
 
@@ -116,9 +120,10 @@ Meter any device on your network and pause it automatically when it goes over.
 - Rules use the same account-connected pausing described above, including the
   protection that stops Dishylink pausing the device it is running on.
 
-## Three ways to run it in dev
+## Two ways to run it in dev
 
-Dishylink ships as three independent products from one codebase. To run any of
+Dishylink-Rune ships as the Linux desktop app (Tauri) and the web
+harness from one codebase. To run any of them from source:
 them from source:
 
 ```bash
@@ -128,14 +133,14 @@ npm run dev              # web harness on localhost:5173
 npm run dev:tauri       # Linux desktop app (Tauri)
 ```
 
-All three read the real hardware, so you have to be on the Starlink LAN for
+Both read the real hardware, so you have to be on the Starlink LAN for
 anything to appear. Tests and typechecks run anywhere.
 
 They don't talk to each other or share a runtime: each independently polls the
 dish/router and records its own history. Packaging:
 
 ```bash
-npm run pack:linux:tauri # Linux build without Electron (Tauri: AppImage + .deb)
+npm run pack:linux:tauri # Linux build without Electron (Tauri: AppImage, DEB and RPM)
 npm run build:extension # Chromium extension bundle
 npm run build:extension:firefox
 npm run build:extension:edge
