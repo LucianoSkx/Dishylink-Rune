@@ -17,7 +17,7 @@
   "bundle": {
     "active": true,
     "targets": ["appimage"],
-    "category": "Utility",
+    "category": "Network",
     "shortDescription": "Starlink performance and health monitor",
     "longDescription": "Open-source desktop app to monitor the performance and health of a Starlink dish and router. Linux shell: Tauri (Rust/WebKitGTK) serving the same web UI, with the historian backend running as a local Node process.",
     "publisher": "LucianoSkx",
