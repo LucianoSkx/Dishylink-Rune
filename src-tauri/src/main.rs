@@ -95,7 +95,7 @@ fn install_theme_icon(app: &AppHandle) {
         let exe = std::env::current_exe().unwrap_or_default();
         for (file, class) in [("dishylink.desktop", "dishylink")] {
             let entry = format!(
-                "[Desktop Entry]\nType=Application\nName=Dishylink\nExec={}\nIcon=dishylink\nStartupWMClass={}\nCategories=Utility;Network;\nTerminal=false\n",
+                "[Desktop Entry]\nType=Application\nName=Dishylink\nExec={}\nIcon=dishylink\nStartupWMClass={}\nCategories=Network;\nTerminal=false\n",
                 exe.display(),
                 class
             );

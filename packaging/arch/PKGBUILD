@@ -49,7 +49,7 @@ Comment=Starlink performance and health monitor
 Exec=/usr/lib/$pkgname/dishylink
 Icon=$pkgname
 StartupWMClass=dishylink
-Categories=Utility;Network;
+Categories=Network;
 Terminal=false
 EOF
 
