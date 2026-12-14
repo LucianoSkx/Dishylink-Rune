@@ -23,13 +23,20 @@ only to Starlink.
 
 ## <img src="docs/platforms/download.svg" alt="" width="22" height="22" align="top"> Download
 
-| Platform  | Format     | Architecture |                                                                             |
-| :-------- | :--------- | :----------- | :-------------------------------------------------------------------------: |
-| **Linux** | `AppImage` | `x86_64`     | [<img src="docs/platforms/download.svg" alt="Download" width="16">][latest] |
+| Platform  | Format        | Architecture |                                                                             |
+| :-------- | :------------ | :----------- | :-------------------------------------------------------------------------: |
+| **Linux** | `AppImage`    | `x86_64`     | [<img src="docs/platforms/download.svg" alt="Download" width="16">][latest] |
+| **Linux** | `Pacote Arch` | `x86_64`     | [<img src="docs/platforms/download.svg" alt="Download" width="16">][latest] |
 
 [latest]: https://github.com/LucianoSkx/Dishylink-Rune/releases/latest
 
-On Linux, take the AppImage (x86_64 or aarch64, depending on your machine).
+On Linux, take the AppImage (x86_64 or aarch64, depending on your machine). On Arch-based systems, install the Arch package instead:
+
+```bash
+sudo pacman -U dishylink-rune-*.pkg.tar.zst
+```
+
+Or build it from `packaging/arch/PKGBUILD` with `makepkg -si` in that directory.
 
 ## Features
 
